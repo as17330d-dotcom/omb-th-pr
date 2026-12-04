@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบแบบทดสอบสดสำนักงานผู้ตรวจการแผ่นดิน (สผผ.)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2544;
+  --navy-mid:#1e3a63;
+  --gold:#b48a3e;
+  --gold-light:#f5edd8;
+  --bg:#f4f6f9;
+  --surface:#ffffff;
+  --ink:#1e293b;
+  --muted:#526071;
+  --border:#dbe2ec;
+  --ok-bg:#edf7f1;
+  --ok-bd:#2e8555;
+  --ok-tx:#175232;
+  --no-bg:#fdf0f1;
+  --no-bd:#c83e4d;
+  --no-tx:#7f1d28;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Sarabun',sans-serif;
+  color:var(--ink);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(#cbd5e1 0.75px, transparent 0.75px),
+    linear-gradient(180deg,#e9eef5 0%,#f7f9fc 35%,#f4f6f9 100%);
+  background-size:24px 24px, 100% 100%;
+  line-height:1.6;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(980px,94vw);margin:auto;padding:22px 0 48px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+  padding:14px 20px;margin-bottom:22px;
+  background:var(--navy);color:#fff;
+  border-radius:10px;
+  border-bottom:3px solid var(--gold);
+  box-shadow:0 6px 20px rgba(15,37,68,.12);
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{
+  width:46px;height:46px;border-radius:8px;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);border:1px solid rgba(180,138,62,.55);
+  color:var(--gold-light);font-size:22px;
+}
+.brand small{display:block;color:#cbd5e1;font-size:12.5px}
+.brand strong{font-family:'Noto Serif Thai',serif;font-size:clamp(15px,2.5vw,18.5px);font-weight:600}
+.audio-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sound-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);
+  color:#fff;padding:8px 13px;border-radius:6px;
+  font-size:13.5px;font-weight:500;transition:.18s;
+}
+.sound-btn:hover{background:rgba(255,255,255,.2);border-color:var(--gold)}
+.sound-btn.is-off{background:rgba(15,23,42,.35);border-color:rgba(255,255,255,.16);color:#cbd5e1}
+.sound-btn svg{width:17px;height:17px;flex:0 0 17px}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:0 8px 28px rgba(15,37,68,.06);
+}
+.center-card{
+  text-align:center;
+  padding:clamp(26px,5vw,44px);
+  max-width:740px;
+  margin:2vh auto 0;
+  border-top:4px solid var(--navy);
+}
+.emblem{
+  width:64px;height:64px;margin:0 auto 12px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--gold-light);border:2px solid var(--gold);
+  color:var(--navy);font-size:28px;
+}
+.tag-line{
+  display:inline-block;padding:4px 12px;margin-bottom:8px;
+  font-size:12.5px;font-weight:600;letter-spacing:.4px;
+  color:var(--navy-mid);background:#eef2f7;border:1px solid #d5dfec;border-radius:4px;
+}
+h1,h2,h3{font-family:'Noto Serif Thai',serif;color:var(--navy);margin-top:0}
+.hero-title{font-size:clamp(23px,3.8vw,32px);line-height:1.35;margin-bottom:10px;font-weight:700}
+.lead{color:var(--muted);font-size:15.5px;line-height:1.75;max-width:560px;margin:0 auto 24px}
+.role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left;margin-top:10px}
+.role-box{
+  border:1.5px solid var(--border);border-radius:10px;padding:20px;background:#fafbfd;
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+}
+.role-box h3{font-size:18px;margin-bottom:6px}
+.role-box p{margin:0;color:var(--muted);font-size:14px}
+.primary{
+  border:1px solid var(--navy);border-radius:8px;padding:11px 20px;
+  color:#fff;font-weight:600;font-size:15px;
+  background:var(--navy);box-shadow:0 4px 12px rgba(15,37,68,.15);transition:.18s;
+}
+.primary:hover:not(:disabled){background:var(--navy-mid);transform:translateY(-1px)}
+.primary:disabled{opacity:.5;cursor:default}
+.secondary{
+  border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;
+  color:var(--navy);font-weight:600;font-size:14.5px;background:#fff;transition:.15s;
+}
+.secondary:hover:not(:disabled){background:#f1f5f9;border-color:var(--navy-mid)}
+.gold-btn{
+  border:1px solid #8f6b29;border-radius:8px;padding:11px 20px;
+  color:#fff;font-weight:600;font-size:15px;background:var(--gold);transition:.15s;
+}
+.gold-btn:hover:not(:disabled){filter:brightness(.95)}
+.field-group{display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:14px}
+.field-group label{font-size:14px;font-weight:600;color:var(--navy)}
+.field-group input{
+  width:100%;padding:11px 14px;border-radius:8px;border:1.5px solid var(--border);
+  font-size:16px;color:var(--ink);background:#fff;
+}
+.field-group input:focus{outline:none;border-color:var(--navy-mid)}
+.pin-input{text-align:center;font-weight:700;font-size:22px !important;letter-spacing:6px}
+
+.host-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:14px 20px;margin-bottom:16px;
+}
+.pin-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:6px 14px;border-radius:8px;
+  background:var(--gold-light);border:1px solid #dfd0ad;color:#5c4210;
+}
+.pin-code{font-family:'Noto Serif Thai',serif;font-size:24px;font-weight:700;letter-spacing:4px}
+.lobby-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;padding:24px}
+.qr-box{text-align:center;padding:18px;border:1px solid var(--border);border-radius:10px;background:#f8fafc}
+.qr-box img{width:176px;height:176px;border-radius:8px;background:#fff;padding:8px;border:1px solid var(--border)}
+.player-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:220px;overflow-y:auto}
+.player-chip{
+  padding:6px 12px;border-radius:999px;background:#eef2f7;border:1px solid #cbd5e1;
+  color:var(--navy);font-size:14px;font-weight:600;
+}
+.game-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.progress-label{font-weight:600;color:var(--navy)}
+.score-pill{
+  padding:6px 14px;border-radius:6px;
+  background:var(--gold-light);border:1px solid #dfd0ad;color:#6b4e16;font-weight:700;font-size:14px;
+}
+.progress{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin:0 0 18px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--gold));transition:width .35s ease}
+.question-card{padding:clamp(20px,4vw,30px);margin-bottom:16px;border-left:5px solid var(--navy)}
+.q-meta-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.q-meta{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:4px;
+  background:#f1f5f9;border:1px solid var(--border);color:var(--navy-mid);font-size:13.5px;font-weight:600;
+}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.answer{
+  display:flex;align-items:center;gap:14px;text-align:left;
+  padding:15px 16px;border-radius:8px;
+  border:1.5px solid var(--border);background:var(--surface);color:var(--ink);
+  box-shadow:0 2px 6px rgba(15,37,68,.03);transition:.15s;min-height:68px;font-size:15.5px;
+}
+.answer:hover:not(:disabled){border-color:var(--navy-mid);background:#f8fafc;transform:translateY(-1px)}
+.answer.selected{border-color:var(--navy);background:#eef4fc;box-shadow:inset 0 0 0 1px var(--navy)}
+.letter{
+  flex:0 0 32px;height:32px;border-radius:6px;display:grid;place-items:center;
+  background:#eef2f7;border:1px solid #cbd5e1;color:var(--navy);font-weight:700;font-size:14px;
+}
+.answer.correct{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-tx)}
+.answer.correct .letter{background:var(--ok-bd);border-color:var(--ok-bd);color:#fff}
+.answer.wrong{background:var(--no-bg);border-color:var(--no-bd);color:var(--no-tx)}
+.answer.wrong .letter{background:var(--no-bd);border-color:var(--no-bd);color:#fff}
+.answer:disabled{cursor:default}
+.feedback{
+  min-height:42px;margin-top:14px;padding:10px 14px;border-radius:8px;
+  font-weight:600;font-size:15px;color:var(--navy-mid);
+  background:transparent;border:1px solid transparent;line-height:1.5;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.feedback:not(:empty){background:#f8fafc;border-color:var(--border)}
+.replay-meme{
+  flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;color:var(--navy);
+  border-radius:6px;padding:5px 10px;font-size:13px;font-weight:600;
+}
+.replay-meme:hover{background:#eef2f7;border-color:var(--navy-mid)}
+.controls{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--border);
+}
+.action-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.leaderboard{margin:18px auto;max-width:540px;text-align:left;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.lb-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;border-bottom:1px solid var(--border);background:#fff;
+}
+.lb-row:last-child{border-bottom:0}
+.lb-row:nth-child(1){background:#fdf8ea;font-weight:700}
+.status-note{font-size:13.5px;color:var(--muted);margin-top:10px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@media(max-width:720px){
+  .role-grid,.lobby-grid,.answers{grid-template-columns:1fr}
+  .feedback{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚖️</div>
+      <div>
+        <strong>ระบบแบบทดสอบสดสำนักงานผู้ตรวจการแผ่นดิน</strong>
+        <small>แยกหน้าจอผู้ถาม (Host) และผู้เล่น (Player) แบบเรียลไทม์ (สผผ.)</small>
+      </div>
+    </div>
+    <div class="audio-controls">
+      <button class="secondary" id="homeBtn" type="button" style="display:none;padding:7px 12px;font-size:13px">หน้าหลัก</button>
+      <button class="sound-btn" id="sfxBtn" type="button" aria-pressed="true">
+        <span id="sfxIcon"></span>
+        <span id="sfxLabel">เอฟเฟกต์: เปิด</span>
+      </button>
+      <button class="sound-btn" id="memeVoiceBtn" type="button" aria-pressed="true">
+        <span id="memeVoiceIcon"></span>
+        <span id="memeVoiceLabel">เสียงมีม: เปิด</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- หน้าเลือกบทบาท -->
+    <section class="panel center-card" id="roleScreen">
+      <div class="emblem">🏛️</div>
+      <div class="tag-line">ระบบถ่ายทอดแบบทดสอบสด (LIVE QUIZ)</div>
+      <h1 class="hero-title">คุณรู้จัก สผผ. ดีแค่ไหน</h1>
+      <p class="lead">เลือกบทบาทการใช้งานสำหรับกิจกรรมครั้งนี้ โดยผู้ถามจะเห็นคำถาม ตัวเลือก และเฉลยบนจอหลัก ส่วนผู้เล่นจะเข้าห้องผ่านมือถือเพื่อเลือกคำตอบ</p>
+      <div class="role-grid">
+        <div class="role-box">
+          <div>
+            <h3>🎤 สำหรับผู้ถาม / พิธีกร</h3>
+            <p>สร้างห้องรหัส 6 หลัก แสดงคำถาม-เฉลย ควบคุมจังหวะข้อ และฟังเสียงมีมบนจอหลัก</p>
+          </div>
+          <button class="primary" id="createRoomBtn" type="button">สร้างห้องผู้ถาม</button>
+        </div>
+        <div class="role-box">
+          <div>
+            <h3>📱 สำหรับผู้เล่น</h3>
+            <p>กรอกรหัสห้อง 6 หลักและชื่อเล่น เพื่อกดเลือกคำตอบบนอุปกรณ์ของตนเอง</p>
+          </div>
+          <button class="gold-btn" id="goJoinBtn" type="button">เข้าร่วมเล่นเกม</button>
+        </div>
+      </div>
+      <div class="status-note" id="configNotice"></div>
+    </section>
+
+    <!-- หน้ากรอกรหัสเข้าห้องสำหรับผู้เล่น -->
+    <section class="panel center-card" id="joinScreen" style="display:none">
+      <div class="tag-line">เข้าสู่ห้องแบบทดสอบ</div>
+      <h2 class="hero-title">เข้าร่วมห้องสำหรับผู้เล่น</h2>
+      <p class="lead">กรอกรหัสห้อง 6 หลักจากหน้าจอผู้ถามและตั้งชื่อของคุณเพื่อเริ่มเล่น</p>
+      <div class="field-group">
+        <label for="joinPinInput">รหัสห้อง (6 หลัก)</label>
+        <input class="pin-input" id="joinPinInput" type="text" maxlength="6" placeholder="000000" inputmode="numeric">
+      </div>
+      <div class="field-group">
+        <label for="joinNameInput">ชื่อผู้เล่น</label>
+        <input id="joinNameInput" type="text" maxlength="24" placeholder="เช่น คุณสมชาย / กลุ่มที่ 1">
+      </div>
+      <div class="action-row" style="justify-content:center;margin-top:18px">
+        <button class="secondary" id="backToRoleBtn" type="button">กลับ</button>
+        <button class="primary" id="confirmJoinBtn" type="button">เข้าสู่ห้อง</button>
+      </div>
+      <div class="status-note" id="joinError"></div>
+    </section>
+
+    <!-- หน้าล็อบบี้ผู้ถาม -->
+    <section class="panel" id="hostLobbyScreen" style="display:none">
+      <div class="host-bar">
+        <div class="pin-badge">
+          <span>รหัสห้อง:</span>
+          <span class="pin-code" id="hostPinDisplay">------</span>
+        </div>
+        <div class="action-row">
+          <button class="secondary" id="copyInviteBtn" type="button">คัดลอกลิงก์ผู้เล่น</button>
+          <button class="primary" id="startLiveQuizBtn" type="button">เริ่มคำถามข้อที่ 1</button>
+        </div>
+      </div>
+      <div class="lobby-grid">
+        <div class="qr-box">
+          <strong>สแกนเพื่อเข้าเล่น (ฝั่งผู้เล่น)</strong>
+          <div style="margin:12px 0"><img id="qrImage" alt="QR Code สำหรับผู้เล่นเข้าห้อง"></div>
+          <div class="status-note" id="inviteUrlText" style="word-break:break-all;margin-top:0"></div>
+        </div>
+        <div>
+          <h3>ผู้เล่นที่เข้าร่วมแล้ว (<span id="lobbyCount">0</span> คน)</h3>
+          <p class="status-note" style="margin-top:0">รายชื่อจะอัปเดตอัตโนมัติเมื่อผู้เล่นกดเข้าห้อง</p>
+          <div class="player-list" id="lobbyPlayers"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าคำถามฝั่งผู้ถาม -->
+    <section id="hostGameScreen" style="display:none">
+      <div class="host-bar panel">
+        <div class="pin-badge">
+          <span>ห้อง</span>
+          <span class="pin-code" id="hostActivePin" style="font-size:18px">------</span>
+        </div>
+        <div class="progress-label">ข้อที่ <span id="hostQNum">1</span> จาก <span class="total-q">15</span></div>
+        <div class="score-pill">ตอบแล้ว: <span id="answeredCount">0</span> / <span id="totalPlayersCount">0</span> คน</div>
+      </div>
+      <div class="progress"><div id="hostProgressBar"></div></div>
+      <div class="panel question-card">
+        <div class="q-meta-row">
+          <span class="q-meta">คำถามข้อที่ <span id="hostQBadge">1</span> (มุมมองผู้ถาม)</span>
+          <button class="secondary" id="toggleAnswerHintBtn" type="button" style="padding:5px 12px;font-size:13px">ซ่อน/แสดงเฉลยบนจอผู้ถาม</button>
+        </div>
+        <h2 class="question" id="hostQuestionText"></h2>
+      </div>
+      <div class="answers" id="hostAnswers"></div>
+      <div class="feedback" id="hostFeedback" aria-live="polite"></div>
+      <div class="controls panel" style="padding:14px 20px">
+        <span class="hint" id="hostPhaseHint">กำลังเปิดให้ผู้เล่นตอบคำถาม...</span>
+        <div class="action-row">
+          <button class="gold-btn" id="revealBtn" type="button">เฉลยคำตอบและอ่านมีม</button>
+          <button class="primary" id="nextLiveQBtn" type="button">ข้อถัดไป</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าสรุปผลฝั่งผู้ถาม -->
+    <section class="panel center-card" id="hostResultScreen" style="display:none">
+      <div class="emblem">🏆</div>
+      <div class="tag-line">สรุปคะแนนรวมผู้เข้าร่วม</div>
+      <h2 class="hero-title">จบการทดสอบ</h2>
+      <p class="lead">อันดับคะแนนของผู้เล่นทั้งหมดในห้อง <strong id="resultRoomPin"></strong></p>
+      <div class="leaderboard" id="hostLeaderboard"></div>
+      <button class="primary" id="hostRestartBtn" type="button">เริ่มห้องใหม่</button>
+    </section>
+
+    <!-- หน้าจอฝั่งผู้เล่น -->
+    <section id="playerScreen" style="display:none">
+      <div class="game-head">
+        <div class="progress-label">ผู้เล่น: <span id="playerNameLabel">-</span> (ห้อง <span id="playerPinLabel">-</span>)</div>
+        <div class="score-pill">คะแนนของฉัน: <span id="playerScoreLabel">0</span> คะแนน</div>
+      </div>
+      <div class="progress"><div id="playerProgressBar"></div></div>
+
+      <div class="panel center-card" id="playerWaitBox" style="margin-top:12px">
+        <div class="emblem">⏳</div>
+        <h2 class="hero-title" id="playerWaitTitle">รอผู้ถามเปิดคำถาม</h2>
+        <p class="lead" id="playerWaitDesc">กรุณารอสักครู่ เมื่อผู้ถามเริ่มคำถาม ตัวเลือกคำตอบจะปรากฏบนหน้าจอนี้ทันที</p>
+      </div>
+
+      <div id="playerAnswerBox" style="display:none">
+        <div class="panel question-card">
+          <div class="q-meta">ข้อที่ <span id="playerQBadge">1</span> / <span class="total-q">15</span></div>
+          <h2 class="question" id="playerQuestionText" style="font-size:clamp(18px,3.2vw,22px)">เลือกคำตอบที่ถูกต้อง</h2>
+        </div>
+        <div class="answers" id="playerAnswers"></div>
+        <div class="feedback" id="playerFeedback" aria-live="polite"></div>
+      </div>
+
+      <div class="panel center-card" id="playerFinishBox" style="display:none;margin-top:12px">
+        <div class="emblem">📜</div>
+        <div class="tag-line">สรุปผลรายบุคคล</div>
+        <h2 class="hero-title">เสร็จสิ้นการทดสอบ</h2>
+        <div class="result-score"><span id="playerFinalScore">0</span> / <span class="total-q">15</span></div>
+        <p class="result-detail" id="playerFinalDetail"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, update, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// =========================================================================
+// วางค่า firebaseConfig จาก Firebase Console ของคุณแทนที่ค่าตัวอย่างด้านล่างนี้
+// =========================================================================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDE2zTm0zd6VNMxWjq9Pyb6DBgixxN1fwA",
+  authDomain: "omb-quiz-live.firebaseapp.com",
+  databaseURL: "https://omb-quiz-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "omb-quiz-live",
+  storageBucket: "omb-quiz-live.firebasestorage.app",
+  messagingSenderId: "528652615199",
+  appId: "1:528652615199:web:651f4740ed58469ae39f2a",
+  measurementId: "G-9RKEM32ESN"
+};
+
+const isFirebaseConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_");
+let db = null;
+if (isFirebaseConfigured) {
+  const app = initializeApp(FIREBASE_CONFIG);
+  db = getDatabase(app);
+}
+
+const QUESTIONS = [
+  {
+    question: "ผู้ตรวจการแผ่นดิน เกิดขึ้นครั้งแรกที่ประเทศใด",
+    options: ["ไทย", "ฝรั่งเศส", "อังกฤษ", "สวีเดน"],
+    answer: 3
+  },
+  {
+    question: "สำนักงานผู้ตรวจการแผ่นดิน มีชื่อย่อว่าอะไร",
+    options: ["สตง.", "สสผ.", "สผผ.", "สปช."],
+    answer: 2
+  },
+  {
+    question: "ผู้ตรวจการแผ่นดิน มีชื่อภาษาอังกฤษว่าอะไร",
+    options: ["Ombudsman", "Attorney", "Investigator", "Judge"],
+    answer: 0
+  },
+  {
+    question: "สำนักงานผู้ตรวจการแผ่นดินได้รับการจัดตั้งขึ้นเมื่อใด",
+    options: ["12 เมษายน 2542", "12 เมษายน 2543", "12 เมษายน 2544", "12 เมษายน 2545"],
+    answer: 1
+  },
+  {
+    question: "ใครเป็นประธานผู้ตรวจการแผ่นดินคนแรกของประเทศไทย",
+    options: ["นายพูลทรัพย์ ปิยะอนันต์", "พลเอก ธีรเดช มีเพียร", "นายปราโมทย์ โชติมงคล", "นางผาณิต นิติทัณฑ์ประภาศ"],
+    answer: 1
+  },
+  {
+    question: "ใครเป็นผู้ลงนามรับสนองพระบรมราชโองการแต่งตั้งผู้ตรวจการแผ่นดิน",
+    options: ["ประธานรัฐสภา", "ประธานวุฒิสภา", "นายกรัฐมนตรี", "ประธานองคมนตรี"],
+    answer: 1
+  },
+  {
+    question: "รัฐธรรมนูญแห่งราชอาณาจักรไทย พุทธศักราช 2560 กำหนดให้ผู้ตรวจการแผ่นดิน มีวาระดำรงตำแหน่งได้กี่ปี",
+    options: ["4 ปี", "5 ปี", "7 ปี", "8 ปี"],
+    answer: 2
+  },
+  {
+    question: "บุคคลใดเคยดำรงตำแหน่งผู้ตรวจการแผ่นดิน",
+    options: ["พลเอก วิทวัส รัชตะนันทน์", "นายบวรศักดิ์ อุวรรณโณ", "นายชวน หลีกภัย", "นายมีชัย ฤชุพันธุ์"],
+    answer: 0
+  },
+  {
+    question: "สายด่วน สำนักงานผู้ตรวจการแผ่นดิน",
+    options: ["1676", "1767", "1766", "1677"],
+    answer: 0
+  },
+  {
+    question: "สำนักงานผู้ตรวจการแผ่นดิน ตั้งอยู่ที่ใด",
+    options: ["ศาลากลางจังหวัด", "ศูนย์ราชการฯ แจ้งวัฒนะ โซน C กรุงเทพมหานคร", "ศูนย์ดำรงธรรมทั่วประเทศ", "จังหวัดพิจิตร"],
+    answer: 1
+  },
+ 
+];
+
+const MEME_CORRECT = [
+  { text: "ฟลุคหรือเปล่าเนี่ย ยอมรับมาซะดี ๆ 😎", speech: "ฟลุคหรือเปล่าเนี่ย ยอมรับมาซะดี ๆ" },
+  { text: "โอ้โห สมองติดเทอร์โบหรือป้อนข้อมูลมาเนี่ย 🚀", speech: "โอ้โห สมองติดเทอร์โบหรือป้อนข้อมูลมาเนี่ย" },
+  { text: "เก่งเกินต้าน เดี๋ยวเลี้ยงชานมไข่มุกทิพย์ 🧋", speech: "เก่งเกินต้าน เดี๋ยวเลี้ยงชานมไข่มุกทิพย์" },
+  { text: "อ่ะ ปรบมือสิครับรออะไร 👏✨", speech: "อ่ะ ปรบมือสิครับรออะไร" },
+  { text: "ความรู้นี้ไม่ธรรมดา แอบอ่านโพยมาแน่เลย 👀", speech: "ความรู้นี้ไม่ธรรมดา แอบอ่านโพยมาแน่เลย" },
+  { text: "เฉียบคมดั่งมีดโกนขนนก แต่อันนี้ของจริง! 🗡️", speech: "เฉียบคมดั่งมีดโกนขนนก แต่อันนี้ของจริง" }
+];
+
+const MEME_WRONG = [
+  { text: "เกือบถูกแล้ว... เกือบตรงข้ามกับคำตอบเลยอะ 😅", speech: "เกือบถูกแล้ว เกือบตรงข้ามกับคำตอบเลยอะ" },
+  { text: "อุ๊ย! มือลั่นหรือสมองประมวลผลช้าไปนิดนะ 🐢", speech: "อุ๊ย มือลั่นหรือสมองประมวลผลช้าไปนิดนะ" },
+  { text: "ไม่เป็นไรนะ เดี๋ยวเรียก สผผ. มาช่วย... เอ๊ะ หรือเรียกสติก่อนดี 😂", speech: "ไม่เป็นไรนะ เดี๋ยวเรียก สอ ผอ ผอ มาช่วย เอ๊ะ หรือเรียกสติก่อนดี" },
+  { text: "ผิดอีกแล้ว งั้นขอตัวไปร้องไห้แป๊บนะ 😭", speech: "ผิดอีกแล้ว งั้นขอตัวไปร้องไห้แป๊บนะ" },
+  { text: "มั่นใจมากแม่ แต่คำตอบคืออีกทางจ้า 💅", speech: "มั่นใจมากแม่ แต่คำตอบคืออีกทางจ้า" },
+  { text: "โดนหลอกเต็ม ๆ ยอมใจความมั่นใจเลย 🤡", speech: "โดนหลอกเต็ม ๆ ยอมใจความมั่นใจเลย" }
+];
+
+const ICONS = {
+  sfxOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+  sfxOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+  voiceOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><path d="M18.5 6.5a8 8 0 0 1 0 7"/></svg>`,
+  voiceOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`
+};
+
+const $ = id => document.getElementById(id);
+const letters = ['A', 'B', 'C', 'D'];
+document.querySelectorAll('.total-q').forEach(el => { el.textContent = QUESTIONS.length; });
+
+$('configNotice').textContent = isFirebaseConfigured
+  ? "พร้อมใช้งานโหมดเล่นสดผ่านฐานข้อมูลเรียลไทม์"
+  : "หมายเหตุ: ยังไม่ได้กรอก FIREBASE_CONFIG ในโค้ด จึงยังไม่สามารถเชื่อมต่อห้องข้ามเครื่องได้";
+
+let sfxMuted = false, memeVoiceMuted = false, audioCtx = null;
+let currentPin = null, playerId = null, playerName = '', playerScore = 0;
+let roomState = null, playersMap = {}, showHostAnswer = true, lastRevealedKey = '';
+
+function syncAudioButtons() {
+  const sfxBtn = $('sfxBtn');
+  sfxBtn.classList.toggle('is-off', sfxMuted);
+  sfxBtn.setAttribute('aria-pressed', String(!sfxMuted));
+  $('sfxIcon').innerHTML = sfxMuted ? ICONS.sfxOff : ICONS.sfxOn;
+  $('sfxLabel').textContent = sfxMuted ? 'เอฟเฟกต์: ปิด' : 'เอฟเฟกต์: เปิด';
+
+  const voiceBtn = $('memeVoiceBtn');
+  voiceBtn.classList.toggle('is-off', memeVoiceMuted);
+  voiceBtn.setAttribute('aria-pressed', String(!memeVoiceMuted));
+  $('memeVoiceIcon').innerHTML = memeVoiceMuted ? ICONS.voiceOff : ICONS.voiceOn;
+  $('memeVoiceLabel').textContent = memeVoiceMuted ? 'เสียงมีม: ปิด' : 'เสียงมีม: เปิด';
+}
+syncAudioButtons();
+
+function pickMeme(list) { return list[Math.floor(Math.random() * list.length)]; }
+function stopSpeech() {
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+}
+function speakMeme(text, pitch = 1.08, rate = 1.05, force = false) {
+  if ((memeVoiceMuted && !force) || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'th-TH';
+    utter.pitch = pitch;
+    utter.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const thVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('th'));
+    if (thVoice) utter.voice = thVoice;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+}
+function sound(type) {
+  if (sfxMuted) return;
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = type === 'correct' ? [523, 659, 784, 1047] : type === 'win' ? [523, 659, 784, 1047, 1318] : [220, 180];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * .09);
+      gain.gain.setValueAtTime(.06, now + i * .09);
+      gain.gain.exponentialRampToValueAtTime(.001, now + i * .09 + .14);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + i * .09); osc.stop(now + i * .09 + .15);
+    });
+  } catch (e) {}
+}
+
+$('sfxBtn').onclick = () => { sfxMuted = !sfxMuted; syncAudioButtons(); if (!sfxMuted) sound('correct'); };
+$('memeVoiceBtn').onclick = () => {
+  memeVoiceMuted = !memeVoiceMuted;
+  syncAudioButtons();
+  if (memeVoiceMuted) stopSpeech();
+  else speakMeme('เปิดเสียงพูดมีมแล้วครับ', 1.1, 1.06, true);
+};
+
+function showScreen(id) {
+  ['roleScreen', 'joinScreen', 'hostLobbyScreen', 'hostGameScreen', 'hostResultScreen', 'playerScreen'].forEach(s => {
+    $(s).style.display = (s === id) ? 'block' : 'none';
+  });
+  $('homeBtn').style.display = (id === 'roleScreen') ? 'none' : 'inline-flex';
+}
+
+function setFeedback(el, message, speechText = '', pitch = 1.08, rate = 1.05) {
+  el.innerHTML = '';
+  if (!message) return;
+  const span = document.createElement('span');
+  span.textContent = message;
+  el.appendChild(span);
+  if (speechText) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'replay-meme';
+    btn.textContent = '🗣️ ฟังมีม';
+    btn.onclick = () => speakMeme(speechText, pitch, rate, true);
+    el.appendChild(btn);
+  }
+}
+
+function generatePin() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function getJoinUrl(pin) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('pin', pin);
+  return url.toString();
+}
+
+function ensureDb(errEl) {
+  if (!isFirebaseConfigured || !db) {
+    if (errEl) errEl.textContent = "กรุณาใส่ค่า FIREBASE_CONFIG ในโค้ดก่อนใช้งานโหมดเล่นสด";
+    else alert("กรุณาใส่ค่า FIREBASE_CONFIG ในโค้ดก่อนใช้งานโหมดเล่นสด");
+    return false;
+  }
+  return true;
+}
+
+$('createRoomBtn').onclick = async () => {
+  if (!ensureDb($('configNotice'))) return;
+  const pin = generatePin();
+  currentPin = pin;
+  showHostAnswer = true;
+  lastRevealedKey = '';
+  await set(ref(db, `rooms/${pin}`), {
+    status: 'waiting',
+    currentQuestion: 0,
+    createdAt: Date.now()
+  });
+  $('hostPinDisplay').textContent = pin;
+  const inviteUrl = getJoinUrl(pin);
+  $('inviteUrlText').textContent = inviteUrl;
+  $('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(inviteUrl)}`;
+  showScreen('hostLobbyScreen');
+  subscribeRoom(pin, 'host');
+};
+
+$('copyInviteBtn').onclick = () => {
+  if (!currentPin) return;
+  navigator.clipboard?.writeText(getJoinUrl(currentPin));
+  $('copyInviteBtn').textContent = 'คัดลอกแล้ว';
+  setTimeout(() => { $('copyInviteBtn').textContent = 'คัดลอกลิงก์ผู้เล่น'; }, 1400);
+};
+
+$('startLiveQuizBtn').onclick = async () => {
+  if (!currentPin) return;
+  await update(ref(db, `rooms/${currentPin}`), { status: 'question', currentQuestion: 0 });
+};
+
+$('goJoinBtn').onclick = () => {
+  $('joinError').textContent = '';
+  showScreen('joinScreen');
+};
+$('backToRoleBtn').onclick = () => showScreen('roleScreen');
+$('homeBtn').onclick = () => { stopSpeech(); showScreen('roleScreen'); };
+
+$('confirmJoinBtn').onclick = async () => {
+  if (!ensureDb($('joinError'))) return;
+  const pin = $('joinPinInput').value.trim();
+  const name = $('joinNameInput').value.trim();
+  if (pin.length !== 6) { $('joinError').textContent = "กรุณากรอกรหัสห้อง 6 หลัก"; return; }
+  if (!name) { $('joinError').textContent = "กรุณากรอกชื่อผู้เล่น"; return; }
+
+  currentPin = pin;
+  playerName = name;
+  playerScore = 0;
+  const pRef = push(ref(db, `rooms/${pin}/players`));
+  playerId = pRef.key;
+  await set(pRef, { name, score: 0, answers: {} });
+
+  $('playerNameLabel').textContent = name;
+  $('playerPinLabel').textContent = pin;
+  $('playerScoreLabel').textContent = '0';
+  showScreen('playerScreen');
+  subscribeRoom(pin, 'player');
+};
+
+function subscribeRoom(pin, role) {
+  onValue(ref(db, `rooms/${pin}`), snap => {
+    const data = snap.val();
+    if (!data) return;
+    roomState = data;
+    if (role === 'host') renderHostView();
+    if (role === 'player') renderPlayerView();
+  });
+
+  onValue(ref(db, `rooms/${pin}/players`), snap => {
+    playersMap = snap.val() || {};
+    if (role === 'host') renderHostPlayers();
+  });
+}
+
+function renderHostPlayers() {
+  const list = Object.values(playersMap);
+  $('lobbyCount').textContent = list.length;
+  $('lobbyPlayers').innerHTML = '';
+  list.forEach(p => {
+    const chip = document.createElement('span');
+    chip.className = 'player-chip';
+    chip.textContent = p.name;
+    $('lobbyPlayers').appendChild(chip);
+  });
+
+  const qIdx = roomState?.currentQuestion ?? 0;
+  const answered = list.filter(p => p.answers && p.answers[qIdx] !== undefined).length;
+  $('answeredCount').textContent = answered;
+  $('totalPlayersCount').textContent = list.length;
+}
+
+$('toggleAnswerHintBtn').onclick = () => {
+  showHostAnswer = !showHostAnswer;
+  renderHostView();
+};
+
+$('revealBtn').onclick = async () => {
+  if (!currentPin || !roomState) return;
+  const qIdx = roomState.currentQuestion ?? 0;
+  const q = QUESTIONS[qIdx];
+  // คำนวณคะแนนให้ผู้เล่นที่ตอบถูกในข้อนี้
+  const updates = {};
+  Object.entries(playersMap).forEach(([pid, p]) => {
+    if (p.answers && p.answers[qIdx] === q.answer) {
+      const nextScore = (p.score || 0) + 1;
+      updates[`rooms/${currentPin}/players/${pid}/score`] = nextScore;
+    }
+  });
+  if (Object.keys(updates).length) await update(ref(db), updates);
+  await update(ref(db, `rooms/${currentPin}`), { status: 'reveal' });
+};
+
+$('nextLiveQBtn').onclick = async () => {
+  if (!currentPin || !roomState) return;
+  stopSpeech();
+  const nextIdx = (roomState.currentQuestion ?? 0) + 1;
+  if (nextIdx >= QUESTIONS.length) {
+    await update(ref(db, `rooms/${currentPin}`), { status: 'finished' });
+  } else {
+    await update(ref(db, `rooms/${currentPin}`), { status: 'question', currentQuestion: nextIdx });
+  }
+};
+
+$('hostRestartBtn').onclick = async () => {
+  if (!currentPin) return;
+  stopSpeech();
+  await update(ref(db, `rooms/${currentPin}`), { status: 'waiting', currentQuestion: 0 });
+};
+
+function renderHostView() {
+  if (!roomState) return;
+  const { status, currentQuestion = 0 } = roomState;
+  if (status === 'waiting') {
+    showScreen('hostLobbyScreen');
+    return;
+  }
+  if (status === 'finished') {
+    showScreen('hostResultScreen');
+    $('resultRoomPin').textContent = currentPin;
+    const sorted = Object.values(playersMap).sort((a, b) => (b.score || 0) - (a.score || 0));
+    $('hostLeaderboard').innerHTML = sorted.length
+      ? sorted.map((p, idx) => `<div class="lb-row"><span>${idx + 1}. ${p.name}</span><span>${p.score || 0} คะแนน</span></div>`).join('')
+      : `<div class="lb-row"><span>ยังไม่มีผู้เล่นในห้อง</span></div>`;
+    sound('win'); celebrate(120);
+    return;
+  }
+
+  showScreen('hostGameScreen');
+  const q = QUESTIONS[currentQuestion];
+  $('hostActivePin').textContent = currentPin;
+  $('hostQNum').textContent = currentQuestion + 1;
+  $('hostQBadge').textContent = currentQuestion + 1;
+  $('hostProgressBar').style.width = ((currentQuestion + 1) / QUESTIONS.length * 100) + '%';
+  $('hostQuestionText').textContent = q.question;
+  renderHostPlayers();
+
+  const area = $('hostAnswers');
+  area.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'answer';
+    if (showHostAnswer && i === q.answer) div.classList.add('correct');
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    area.appendChild(div);
+  });
+
+  if (status === 'question') {
+    $('hostPhaseHint').textContent = 'กำลังเปิดให้ผู้เล่นเลือกคำตอบบนอุปกรณ์...';
+    $('revealBtn').disabled = false;
+    $('nextLiveQBtn').disabled = true;
+    setFeedback($('hostFeedback'), '');
+  } else if (status === 'reveal') {
+    $('hostPhaseHint').textContent = 'เฉลยคำตอบแล้ว พร้อมกดปุ่มไปข้อถัดไป';
+    $('revealBtn').disabled = true;
+    $('nextLiveQBtn').disabled = false;
+
+    const revealKey = `${currentQuestion}-reveal`;
+    if (lastRevealedKey !== revealKey) {
+      lastRevealedKey = revealKey;
+      const meme = pickMeme(MEME_CORRECT);
+      setFeedback($('hostFeedback'), `เฉลยข้อ ${letters[q.answer]} (${q.options[q.answer]}) — ${meme.text}`, meme.speech, 1.12, 1.05);
+      sound('correct'); celebrate(40);
+      setTimeout(() => speakMeme(meme.speech, 1.12, 1.05), 160);
+    }
+  }
+}
+
+function renderPlayerView() {
+  if (!roomState || !playerId) return;
+  const { status, currentQuestion = 0 } = roomState;
+  const me = playersMap[playerId] || { score: 0, answers: {} };
+  playerScore = me.score || 0;
+  $('playerScoreLabel').textContent = playerScore;
+  $('playerProgressBar').style.width = ((currentQuestion + 1) / QUESTIONS.length * 100) + '%';
+
+  if (status === 'waiting') {
+    $('playerWaitBox').style.display = 'block';
+    $('playerAnswerBox').style.display = 'none';
+    $('playerFinishBox').style.display = 'none';
+    $('playerWaitTitle').textContent = 'เข้าห้องสำเร็จแล้ว';
+    $('playerWaitDesc').textContent = 'รอผู้ถามกดเริ่มคำถามข้อที่ 1...';
+    return;
+  }
+
+  if (status === 'finished') {
+    $('playerWaitBox').style.display = 'none';
+    $('playerAnswerBox').style.display = 'none';
+    $('playerFinishBox').style.display = 'block';
+    $('playerFinalScore').textContent = playerScore;
+    $('playerFinalDetail').textContent = `คุณทำคะแนนได้ ${playerScore} จากทั้งหมด ${QUESTIONS.length} ข้อ`;
+    return;
+  }
+
+  $('playerWaitBox').style.display = 'none';
+  $('playerAnswerBox').style.display = 'block';
+  $('playerFinishBox').style.display = 'none';
+
+  const q = QUESTIONS[currentQuestion];
+  const myChoice = me.answers ? me.answers[currentQuestion] : undefined;
+  $('playerQBadge').textContent = currentQuestion + 1;
+  $('playerQuestionText').textContent = q.question;
+
+  const area = $('playerAnswers');
+  area.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'answer';
+    btn.disabled = (status !== 'question') || (myChoice !== undefined);
+    if (myChoice === i) btn.classList.add('selected');
+    if (status === 'reveal') {
+      if (i === q.answer) btn.classList.add('correct');
+      else if (myChoice === i) btn.classList.add('wrong');
+    }
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = async () => {
+      if (status !== 'question' || myChoice !== undefined) return;
+      await set(ref(db, `rooms/${currentPin}/players/${playerId}/answers/${currentQuestion}`), i);
+      sound('correct');
+    };
+    area.appendChild(btn);
+  });
+
+  if (status === 'question') {
+    if (myChoice !== undefined) {
+      setFeedback($('playerFeedback'), `บันทึกคำตอบข้อ ${letters[myChoice]} แล้ว รอผู้ถามเฉลย...`);
+    } else {
+      setFeedback($('playerFeedback'), '');
+    }
+  } else if (status === 'reveal') {
+    if (myChoice === q.answer) {
+      const meme = pickMeme(MEME_CORRECT);
+      setFeedback($('playerFeedback'), `คุณตอบถูก! — ${meme.text}`, meme.speech, 1.15, 1.06);
+    } else if (myChoice !== undefined) {
+      const meme = pickMeme(MEME_WRONG);
+      setFeedback($('playerFeedback'), `ยังไม่ถูกนะ เฉลยคือข้อ ${letters[q.answer]} — ${meme.text}`, meme.speech, 0.92, 1.02);
+    } else {
+      setFeedback($('playerFeedback'), `หมดเวลาตอบข้อนี้ เฉลยคือข้อ ${letters[q.answer]}`);
+    }
+  }
+}
+
+// ตรวจสอบพารามิเตอร์ ?pin=XXXXXX บน URL เพื่อให้ผู้เล่นเข้าหน้ากรอกชื่อได้ทันที
+const urlPin = new URLSearchParams(window.location.search).get('pin');
+if (urlPin && /^\d{6}$/.test(urlPin)) {
+  $('joinPinInput').value = urlPin;
+  showScreen('joinScreen');
+}
+
+// เอฟเฟกต์กระดาษโปรย
+const canvas = $('confetti'), ctx = canvas.getContext('2d');
+let pieces = [], raf = null;
+function resize() {
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+addEventListener('resize', resize); resize();
+function celebrate(count) {
+  const colors = ['#0f2544', '#1e3a63', '#b48a3e', '#d4af37', '#2e8555', '#64748b'];
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .4,
+      vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4,
+      size: 4 + Math.random() * 6, rot: Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)], life: 130
+    });
+  }
+  if (!raf) drawConfetti();
+}
+function drawConfetti() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  pieces = pieces.filter(p => p.life-- > 0 && p.y < innerHeight + 20);
+  pieces.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.rot += .08;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * .65);
+    ctx.restore();
+  });
+  if (pieces.length) raf = requestAnimationFrame(drawConfetti);
+  else { cancelAnimationFrame(raf); raf = null; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+</script>
+</body>
+</html>
